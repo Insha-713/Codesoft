@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>CHATBOT.INSHA | Rule-Based Chatbot & NLP Playground</title>
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Link to custom styles served by Flask static -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Glossy App Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i data-lucide="cpu"></i></div>
+                <div class="logo-text">
+                <h1>CHATBOT.INSHA</h1>
+                    <span>NLP Chatbot Console</span>
+                </div>
+            </div>
+            <div class="status-badge">
+                <span class="pulse-dot"></span>
+                <span>Python Engine Online</span>
+            </div>
+        </header>
+        <!-- Main Split-Screen Layout -->
+        <main class="app-main">
+            <!-- Left Side: Chat Console -->
+            <section class="chat-container">
+                <div class="panel-header">
+                    <div class="header-info">
+                        <i data-lucide="message-square" class="header-icon"></i>
+                        <h2>Conversational Interface</h2>
+                    </div>
+                    <span class="session-tag">Session Active</span>
+                </div>
+                <!-- Chat Messages Scroll Area -->
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Bot Welcome Message -->
+                    <div class="message bot-message">
+                        <div class="avatar"><i data-lucide="bot"></i></div>
+                        <div class="message-content">
+                            <p>Hello! I am rule-based Chatbot. I match your messages against predefined rules using Python's regular expressions. How can I help you today?</p>
+                            <p>Hello! I am CHATBOT.INSHA. I match your messages against predefined rules using Python's regular expressions. How can I help you today?</p>
+                            <span class="message-time">Just now</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Suggestions / Prompt Chips -->
+                <div class="suggestion-chips">
+                    <button class="chip-btn" onclick="sendSuggestedMessage('Hello there!')">Say Hello</button>
+                    <button class="chip-btn" onclick="sendSuggestedMessage('Who are you?')">Who are you?</button>
+                    <button class="chip-btn" onclick="sendSuggestedMessage('Tell me a joke!')">Tell a joke</button>
+                    <button class="chip-btn" onclick="sendSuggestedMessage('What is the current time?')">Check Time</button>
+                    <button class="chip-btn" onclick="sendSuggestedMessage('How are you feeling today?')">Ask how I am</button>
+                </div>
+                <!-- Chat Input Form -->
+                <form class="chat-input-area" id="chat-form">
+                    <input type="text" id="user-input" placeholder="Type a message to match rules..." autocomplete="off" required>
+                    <button type="submit" class="send-btn" id="send-btn">
+                        <span>Send</span>
+                        <i data-lucide="send"></i>
+                    </button>
+                </form>
+            </section>
+            <!-- Right Side: Bot Brain NLP Debugger -->
+            <section class="debugger-container">
+                <div class="panel-header debug-header">
+                    <div class="header-info">
+                        <i data-lucide="activity" class="header-icon"></i>
+                        <h2>Bot Brain Diagnostics</h2>
+                    </div>
+                    <span class="badge badge-accent">Realtime</span>
+                </div>
+                <div class="debugger-content">
+                    <!-- Text Normalization Section -->
+                    <div class="debug-card">
+                        <h3 class="debug-card-title"><i data-lucide="binary"></i> Input Normalization</h3>
+                        <p class="debug-desc">How Python pre-processes your text by lowercasing, stripping punctuation, and clearing spacing before pattern matching.</p>
+                        
+                        <div class="normalization-display">
+                            <div class="norm-field">
+                                <span class="norm-label">Raw Text:</span>
+                                <div class="norm-value raw-value" id="debug-raw-input">—</div>
+                            </div>
+                            <div class="norm-field">
+                                <span class="norm-label">Normalized Text:</span>
+                                <div class="norm-value clean-value" id="debug-clean-input">—</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Active Intent Matcher -->
+                    <div class="debug-card">
+                        <h3 class="debug-card-title"><i data-lucide="git-merge"></i> Rule Match Analysis</h3>
+                        <p class="debug-desc">Evaluation logs showing which regular expression pattern caught your query.</p>
+                        
+                        <div class="intent-result" id="debug-matched-intent-card">
+                            <div class="result-header">
+                                <span class="result-title">Winning Intent</span>
+                                <span class="badge badge-inactive" id="debug-intent-badge">None</span>
+                            </div>
+                            <div class="result-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">Matched Substring:</span>
+                                    <span class="detail-val" id="debug-matched-substring">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Complete Rules Database Reference -->
+                    <div class="debug-card">
+                        <h3 class="debug-card-title"><i data-lucide="database"></i> Rule Reference Library</h3>
+                        <p class="debug-desc">The complete array of patterns checked by the server in sequence. Click an intent to see details.</p>
+                        
+                        <div class="rules-library" id="rules-library">
+                            {% for rule in rules %}
+                            <div class="library-rule-item" id="rule-item-{{ rule.intent }}">
+                                <div class="rule-summary">
+                                    <span class="rule-intent">{{ rule.intent }}</span>
+                                    <span class="rule-description">{{ rule.description }}</span>
+                                </div>
+                                <div class="rule-details-panel">
+                                    <div class="pattern-header">Regular Expression Patterns:</div>
+                                    <div class="pattern-list">
+                                        {% for pattern in rule.patterns %}
+                                        <code>{{ pattern }}</code>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Script file served by Flask static -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
