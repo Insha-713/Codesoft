@@ -38,8 +38,8 @@ class RuleBasedChatbot:
                     r"\b(who are you|your name|what are you|introduce yourself|what is your name)\b"
                 ],
                 "responses": [
-                    "I am the Antigravity Chatbot, a rules-based agent powered by Python!",
-                    "You can call me Antigravity. I'm a Python-based rule matcher designed to show how NLP flows work!",
+                    "I am the rule based chatbot  Chatbot, a rules-based agent powered by Python!",
+                    "You can call me a rule-based chatbot . I'm a Python-based rule matcher designed to show how NLP flows work!",
                     "I am CHATBOT.INSHA, a rules-based agent powered by Python!",
                     "You can call me CHATBOT.INSHA. I'm a Python-based rule matcher designed to show how NLP flows work!",
                     "I'm a rule-based virtual assistant. My brain is a set of regular expressions running on a Flask backend."
